@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Customer Churn Intelligence & Retention Dashboard — Interactive analytics for telecom churn analysis, KPIs, segmentation, and retention strategy." />
+  <title>ChurnIQ — Advanced Customer Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <link rel="stylesheet" href="dashboard.css" />
+</head>
+<body>
+
+<!-- ── SIDEBAR ─────────────────────────────────────────────────────────────── -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+    </div>
+    <div>
+      <span class="brand-name">ChurnIQ</span>
+      <span class="brand-sub">Predictive Analytics</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a href="#kpis" class="nav-item active" id="nav-overview">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" class="nav-icon" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg> Overview
+    </a>
+    <a href="#charts-row1" class="nav-item" id="nav-analytics">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" class="nav-icon" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> Analytics
+    </a>
+    <a href="#ml-insights" class="nav-item" id="nav-ml">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" class="nav-icon" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Predict & Explain
+    </a>
+    <a href="#simulator" class="nav-item" id="nav-simulator">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" class="nav-icon" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg> Campaign Simulator
+    </a>
+    <a href="#top-churned" class="nav-item" id="nav-customers">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" class="nav-icon" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> At-Risk Customers
+    </a>
+  </nav>
+
+  <div class="sidebar-filters">
+    <h3 class="filter-title">
+      Filter Segment
+      <button class="reset-btn" onclick="resetFilters()" id="reset-btn">Reset</button>
+    </h3>
+
+    <div class="filter-group">
+      <label class="filter-label">Region</label>
+      <select id="filter-region" class="filter-select" onchange="applyFilters()">
+        <option value="all">All Regions</option>
+        <option value="North">North</option>
+        <option value="South">South</option>
+        <option value="East">East</option>
+        <option value="West">West</option>
+        <option value="Central">Central</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label class="filter-label">Age Group</label>
+      <select id="filter-age" class="filter-select" onchange="applyFilters()">
+        <option value="all">All Ages</option>
+        <option value="Young (18-29)">Young (18-29)</option>
+        <option value="Middle (30-49)">Middle (30-49)</option>
+        <option value="Senior (50+)">Senior (50+)</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label class="filter-label">Contract Type</label>
+      <select id="filter-contract" class="filter-select" onchange="applyFilters()">
+        <option value="all">All Contracts</option>
+        <option value="Month-to-month">Month-to-month</option>
+        <option value="One year">One year</option>
+        <option value="Two year">Two year</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="data-info" id="data-info">
+      <div class="dot pulsing"></div>
+      <span id="data-status">Loading data…</span>
+    </div>
+  </div>
+</aside>
+
+<!-- ── MAIN CONTENT ─────────────────────────────────────────────────────────── -->
+<main class="main-content">
+
+  <!-- Header -->
+  <header class="page-header">
+    <div class="header-left">
+      <button class="menu-toggle" onclick="toggleSidebar()" id="menu-btn">☰</button>
+      <div>
+        <h1 class="page-title">Executive Churn Overview</h1>
+        <p class="page-subtitle">Understand pipeline leakage, predictive signals, and retention opportunities.</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="date-badge" id="current-date"></div>
+      <button class="export-btn" id="export-btn" onclick="exportData()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Export Report
+      </button>
+    </div>
+  </header>
+
+  <!-- Loading overlay -->
+  <div class="loading-overlay" id="loading-overlay">
+    <div class="loading-spinner"></div>
+    <p>Loading analytics model…</p>
+  </div>
+
+  <!-- ── KPI CARDS ──────────────────────────────────────────────────────────── -->
+  <section class="kpi-grid" id="kpis">
+    <div class="kpi-card" id="kpi-total">
+      <div class="kpi-body">
+        <div class="kpi-header">
+          <span class="kpi-label">Active Customer Base</span>
+        </div>
+        <span class="kpi-value" id="kv-total">—</span>
+        <div class="kpi-trend positive"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg> Total population</div>
+      </div>
+    </div>
+
+    <div class="kpi-card" id="kpi-churn">
+      <div class="kpi-body">
+        <div class="kpi-header">
+          <span class="kpi-label">Observed Churn Rate</span>
+        </div>
+        <span class="kpi-value" id="kv-churn">—</span>
+        <div class="kpi-trend negative" id="ks-churn-trend"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg> +2.4% vs last quarter</div>
+      </div>
+    </div>
+
+    <div class="kpi-card" id="kpi-revenue">
+      <div class="kpi-body">
+        <div class="kpi-header">
+          <span class="kpi-label">Monthly MRR Lost</span>
+        </div>
+        <span class="kpi-value" id="kv-revenue">—</span>
+        <div class="kpi-trend neutral" id="ks-revenue">≈ $— annualised</div>
+      </div>
+    </div>
+
+    <div class="kpi-card" id="kpi-highrisk">
+      <div class="kpi-body">
+        <div class="kpi-header">
+          <span class="kpi-label">CLV at Immediate Risk</span>
+          <span class="kpi-badge">XAI Model</span>
+        </div>
+        <span class="kpi-value" id="kv-clv-risk">—</span>
+        <div class="kpi-trend neutral" id="ks-clv-risk">From — high-risk accounts</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── EXECUTIVE STORY & RECOMMENDATIONS (BIG 4 STYLE) ───────────────────── -->
+  <section class="insights-panel" id="executive-summary">
+    <div class="insight-column">
+      <div class="column-header">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--accent-blue)"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg> 
+        <h3>Key Data Insights</h3>
+      </div>
+      <ul class="insight-list">
+        <li><strong>Contract Vulnerability:</strong> Customers on month-to-month contracts exhibit a <strong>3x higher churn rate</strong> compared to annual commitments.</li>
+        <li><strong>Payment Friction:</strong> "Electronic check" is the highest-risk payment method, strongly correlated with early customer exit.</li>
+        <li><strong>Early Lifecycle Risk:</strong> The vast majority of MRR leakage happens in the <strong>first 6 months</strong> of the customer journey.</li>
+      </ul>
+    </div>
+    
+    <div class="insight-column">
+      <div class="column-header">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--accent-green)"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <h3>Strategic Recommendations</h3>
+      </div>
+      <ul class="insight-list">
+        <li><strong>Incentivize Commitment:</strong> Proactively offer 10-15% discounts for month-to-month users to upgrade to 1-year annual contracts.</li>
+        <li><strong>Improve Payment Experience:</strong> Launch an "Auto-Pay Incentive" campaign granting account credits to users migrating away from E-checks.</li>
+        <li><strong>Early Interventions:</strong> Implement a mandatory Customer Success check-in at month 3 to preempt early lifecycle drop-off.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ── ROW 1: ML INSIGHTS & DRIVERS (THE "STANDOUT" PORTFOLIO FEATURE) ────── -->
+  <section class="charts-row" id="ml-insights">
+    <div class="chart-card wide">
+      <div class="chart-header">
+        <div>
+          <h2 class="chart-title">Key Churn Drivers (Logistic Regression Weights)</h2>
+          <p class="chart-desc">Explainable AI: Feature importance isolated by the predictive model</p>
+        </div>
+        <div class="badge-group">
+          <span class="tech-badge">scikit-learn</span>
+          <span class="tech-badge">AUC-ROC: 0.70</span>
+        </div>
+      </div>
+      <div class="chart-wrapper">
+        <canvas id="chart-drivers"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-header">
+        <div>
+          <h2 class="chart-title">Churn Probability Density</h2>
+          <p class="chart-desc">Risk score distribution across cohort</p>
+        </div>
+      </div>
+      <div class="chart-wrapper">
+        <canvas id="chart-risk"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── ROW 2: CONTRACT + TREND ─────────────────────────────────────────────── -->
+  <section class="charts-row" id="charts-row1">
+    <div class="chart-card wide">
+      <div class="chart-header">
+        <div>
+          <h2 class="chart-title">MRR Leakage Over Customer Lifetime</h2>
+          <p class="chart-desc">Revenue lost grouped by tenure span (months)</p>
+        </div>
+      </div>
+      <div class="chart-wrapper">
+        <canvas id="chart-trend"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-header">
+        <div>
+          <h2 class="chart-title">Churn by Contract Constraint</h2>
+          <p class="chart-desc">Volume vs Rate across commitment lengths</p>
+        </div>
+      </div>
+      <div class="chart-wrapper">
+        <canvas id="chart-contract"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── ROW 3: SEGMENTATION ────────────────────────────────────────────────── -->
+  <section class="charts-row three-col" id="charts-row2">
+    <div class="chart-card">
+      <div class="chart-header">
+        <div>
+          <h2 class="chart-title">Service Type</h2>
+          <p class="chart-desc">Fiber optic vs DSL retention</p>
+        </div>
+      </div>
+      <div class="chart-wrapper small">
+        <canvas id="chart-internet"></canvas>
+      </div>
+    </div>
+    
+    <div class="chart-card">
+      <div class="chart-header">
+        <div>
+          <h2 class="chart-title">Billing Methods</h2>
+          <p class="chart-desc">Friction points in payments</p>
+        </div>
+      </div>
+      <div class="chart-wrapper small">
+        <canvas id="chart-payment"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-header">
+        <div>
+          <h2 class="chart-title">Demographics</h2>
+          <p class="chart-desc">Age cohort vulnerability</p>
+        </div>
+      </div>
+      <div class="chart-wrapper small">
+        <canvas id="chart-age"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── WHAT-IF SIMULATOR (UNIQUE FEATURE) ────────────────────────────────── -->
+  <section class="charts-row" style="grid-template-columns: 1fr;" id="simulator">
+    <div class="chart-card">
+      <div class="chart-header">
+        <div>
+          <h2 class="chart-title">Interactive What-If Simulator: Campaign ROI</h2>
+          <p class="chart-desc">Test unit economics. Target the High-Risk segment with an intervention (e.g. discount, tech-support visit) to see the net financial impact.</p>
+        </div>
+        <div class="badge-group">
+          <span class="tech-badge" style="color:var(--accent-green); border-color:var(--accent-green)">Business Logic Sandbox</span>
+        </div>
+      </div>
+      <div class="simulator-grid">
+        <div class="sim-controls">
+          <div class="sim-group">
+            <label>Intervention Cost per Customer: $<span id="sim-cost-val">20</span></label>
+            <input type="range" id="sim-cost" min="5" max="150" value="20" step="5" oninput="runSimulator()">
+          </div>
+          <div class="sim-group">
+            <label>Expected Win-back Rate: <span id="sim-rate-val">15</span>%</label>
+            <input type="range" id="sim-rate" min="1" max="50" value="15" step="1" oninput="runSimulator()">
+          </div>
+          <p class="sim-note">Currently Targeting: <strong id="sim-target-count">602</strong> Active High-Risk Customers</p>
+        </div>
+        <div class="sim-results">
+          <div class="sim-kpi"><span>Campaign Cost</span><h4 id="res-cost">$12.0K</h4></div>
+          <div class="sim-kpi"><span>Saved LTV</span><h4 id="res-ltv" style="color:var(--accent-green)">$153.7K</h4></div>
+          <div class="sim-kpi"><span>Net Profit</span><h4 id="res-profit" style="color:var(--accent-blue)">+$141.6K</h4></div>
+          <div class="sim-kpi"><span>ROI</span><h4 id="res-roi" style="color:var(--accent-purple)">1176%</h4></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── TOP 10 AT RISK (ACTIONABLE TABLE) ──────────────────────────────────── -->
+  <section class="table-section" id="top-churned">
+    <div class="table-card">
+      <div class="table-header">
+        <div>
+          <h2 class="chart-title">Next-Best-Action: High-Value Retention Targets</h2>
+          <p class="chart-desc">Highest Total-Value customers flagged by the ML model with a risk score > 70. Recommended interventions applied.</p>
+        </div>
+        <div class="table-meta" id="table-meta">Based on Propensity Model</div>
+      </div>
+      <div class="table-wrapper">
+        <table class="data-table" id="top-churned-table">
+          <thead>
+            <tr>
+              <th>Customer ID</th>
+              <th>Tenure</th>
+              <th>Contract</th>
+              <th>MRR</th>
+              <th>CLV / LTV</th>
+              <th>Risk Score</th>
+              <th>Suggested Intervention</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="top-churned-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page-footer">
+    <div class="footer-content">
+      <div class="footer-logo">⚡ ChurnIQ</div>
+      <div class="footer-links">
+        <span>Data Science Portfolio Project</span>
+        <span>•</span>
+        <span>Predictive Modeling</span>
+        <span>•</span>
+        <span>Business Intelligence</span>
+      </div>
+    </div>
+  </footer>
+
+</main>
+
+<div class="toast-container" id="toast-container"></div>
+<script src="dashboard.js"></script>
+</body>
+</html>

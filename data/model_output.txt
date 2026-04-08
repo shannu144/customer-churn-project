@@ -1,0 +1,95 @@
+﻿============================================================
+Predictive Churn Scoring (Logistic Regression)
+============================================================
+
+Loaded: 7,043 rows, 29 columns
+
+Features used: 24
+Target:        ChurnBinary (0=retained, 1=churned)
+
+Train size: 5,634  |  Test size: 1,409
+
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+≡ƒôê  MODEL EVALUATION METRICS
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+   Accuracy:          0.6593 (65.93%)
+   Precision:         0.5873
+   Recall:            0.4650
+   ROC-AUC Score:     0.7009
+
+   Confusion Matrix:
+     True Neg:     670  Γöé  False Pos:    182
+     False Neg:    298  Γöé  True Pos:     259
+
+              precision    recall  f1-score   support
+
+    Retained       0.69      0.79      0.74       852
+     Churned       0.59      0.46      0.52       557
+
+    accuracy                           0.66      1409
+   macro avg       0.64      0.63      0.63      1409
+weighted avg       0.65      0.66      0.65      1409
+
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+≡ƒöæ  TOP 10 CHURN PREDICTORS (by coefficient magnitude):
+    1. ChurnRisk                      Γåæ  0.8609
+    2. Tenure                         Γåæ  0.1521
+    3. TotalCharges                   Γåô  0.0828
+    4. Contract                       Γåô  0.0812
+    5. TechSupport                    Γåæ  0.0766
+    6. RiskCategory                   Γåæ  0.0630
+    7. PaymentMethod                  Γåô  0.0605
+    8. OnlineSecurity                 Γåæ  0.0405
+    9. InternetService                Γåæ  0.0332
+   10. RevenueSegment                 Γåô  0.0257
+
+ΓöÇ
+ΓöÇ
+ΓöÇ
+ΓöÇ
+ΓöÇ
+ΓöÇ
+ΓöÇ
+ΓöÇ
+ΓöÇ
+ΓöÇ
+ΓöÇ
+ΓöÇ
+ΓöÇ
+ΓöÇ
+ΓöÇ
+ΓöÇ
+ΓöÇ
+ΓöÇ
+ΓöÇ
+ΓöÇ
+ΓöÇ
+ΓöÇ
+ΓöÇ
+ΓöÇ
+ΓöÇ
+ΓöÇ
+ΓöÇ
+ΓöÇ
+ΓöÇ
+ΓöÇ
+ΓöÇ
+ΓöÇ
+ΓöÇ
+ΓöÇ
+ΓöÇ
+ΓöÇ
+ΓöÇ
+ΓöÇ
+ΓöÇ
+ΓöÇ
+Appending LogisticChurnProb to cleaned dataset...
+Γ£à  Updated dataset saved: C:\Users\user\.gemini\antigravity\scratch\customer-churn-project\data\cleaned_telco_churn.csv
+
+≡ƒôè  CHURN SCORE SUMMARY BY RISK CATEGORY:
+              Customers  AvgChurnScore ActualChurnRate
+RiskCategory                                          
+High Risk          1595         69.794           62.3%
+Low Risk           2626         23.409           21.0%
+Medium Risk        2822         48.898           43.9%
+============================================================
